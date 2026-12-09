@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Timelog</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.2.0/tabler-icons.min.css" />
+<style>
+:root {
+  --bg: #ffffff; --bg2: #f6f5f2; --bg3: #edece8;
+  --text: #1a1a18; --text2: #6b6b66; --text3: #9a9993;
+  --border: rgba(0,0,0,0.09); --border2: rgba(0,0,0,0.16);
+  --radius: 8px; --radius-lg: 12px;
+  --teal: #1D9E75; --teal-light: #E1F5EE; --teal-dark: #0F6E56;
+  --amber: #854F0B; --amber-light: #FAEEDA;
+  --red: #A32D2D; --red-light: #FCEBEB;
+  --blue: #185FA5; --blue-light: #E6F1FB;
+  --purple: #534AB7; --purple-light: #EEEDFE;
+  --gray: #5F5E5A; --gray-light: #F1EFE8;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1c1c1a; --bg2: #252523; --bg3: #2e2e2b;
+    --text: #f0ede6; --text2: #9a9993; --text3: #6b6b66;
+    --border: rgba(255,255,255,0.09); --border2: rgba(255,255,255,0.16);
+    --teal-light: #04342C; --teal-dark: #9FE1CB;
+    --amber-light: #412402; --amber: #FAC775;
+    --red-light: #501313; --red: #F7C1C1;
+    --blue-light: #042C53; --blue: #B5D4F4;
+    --purple-light: #26215C; --purple: #AFA9EC;
+    --gray-light: #2C2C2A; --gray: #B4B2A9;
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.4;user-select:none;-webkit-user-select:none;overflow:hidden;height:100vh;display:flex;flex-direction:column;}
+.tabs{display:flex;border-bottom:0.5px solid var(--border);flex-shrink:0;}
+.tab{flex:1;padding:9px 0;font-size:12px;border:none;background:transparent;color:var(--text2);cursor:pointer;border-bottom:2px solid transparent;font-family:inherit;transition:color 0.1s;}
+.tab.active{color:var(--teal);border-bottom-color:var(--teal);}
+.view{display:none;flex:1;overflow-y:auto;padding:12px;flex-direction:column;gap:10px;}
+.view.active{display:flex;}
+.view::-webkit-scrollbar{width:4px;}
+.view::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+.timer-card{background:var(--bg2);border-radius:var(--radius-lg);padding:14px;border:0.5px solid var(--border);}
+.timer-display{font-size:36px;font-weight:300;letter-spacing:2px;color:var(--text);text-align:center;font-variant-numeric:tabular-nums;margin:6px 0;}
+.timer-display.running{color:var(--teal);}
+.timer-label{font-size:12px;color:var(--text2);text-align:center;min-height:18px;}
+.timer-btns{display:flex;gap:8px;margin-top:10px;}
+.timer-btns button{flex:1;padding:8px;border-radius:var(--radius);border:0.5px solid var(--border2);background:transparent;color:var(--text);font-family:inherit;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;}
+.timer-btns button:hover{background:var(--bg3);}
+.timer-btns button.primary{background:var(--teal);border-color:var(--teal);color:white;}
+.timer-btns button.primary:hover{opacity:0.9;}
+.timer-btns button.danger{color:var(--red);}
+.project-input{width:100%;font-size:13px;padding:7px 10px;border-radius:var(--radius);border:0.5px solid var(--border2);background:var(--bg);color:var(--text);font-family:inherit;margin-bottom:8px;-webkit-user-select:text;user-select:text;}
+.project-input::placeholder{color:var(--text3);}
+.project-input:focus{outline:none;border-color:var(--teal);}
+.log-input-wrap{position:relative;}
+.log-input{width:100%;font-size:13px;padding:9px 38px 9px 10px;border-radius:var(--radius);border:0.5px solid var(--border2);background:var(--bg2);color:var(--text);font-family:inherit;-webkit-user-select:text;user-select:text;resize:none;min-height:72px;}
+.log-input::placeholder{color:var(--text3);}
+.log-input:focus{outline:none;border-color:var(--teal);}
+.log-send{position:absolute;right:8px;bottom:8px;width:28px;height:28px;border-radius:6px;border:0.5px solid var(--border2);background:var(--teal);color:white;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;}
+.log-send:hover{opacity:0.88;}
+.log-hint{font-size:11px;color:var(--text3);margin-top:4px;}
+.entry{display:flex;align-items:flex-start;gap:8px;padding:9px 10px;border-radius:var(--radius);border:0.5px solid var(--border);background:var(--bg);margin-bottom:4px;cursor:pointer;}
+.entry:hover{border-color:var(--border2);background:var(--bg2);}
+.entry-body{flex:1;min-width:0;}
+.entry-title{font-size:13px;color:var(--text);}
+.entry-meta{font-size:11px;color:var(--text2);margin-top:2px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
+.badge{font-size:10px;padding:1px 7px;border-radius:10px;font-weight:500;}
+.entry-del{color:var(--text3);background:none;border:none;cursor:pointer;padding:2px 4px;border-radius:4px;font-size:14px;flex-shrink:0;}
+.entry-del:hover{color:var(--red);background:var(--red-light);}
+.entry-dur{font-size:13px;font-weight:500;color:var(--text);white-space:nowrap;min-width:44px;text-align:right;}
+.section-label{font-size:10px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:0.07em;margin:4px 0 3px;}
+.week-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.week-nav span{font-size:13px;font-weight:500;}
+.week-nav button{background:none;border:0.5px solid var(--border2);border-radius:6px;padding:4px 9px;cursor:pointer;color:var(--text2);font-size:12px;font-family:inherit;}
+.week-nav button:hover{background:var(--bg2);}
+.sheet-table{width:100%;border-collapse:collapse;font-size:12px;}
+.sheet-table th{text-align:left;font-weight:500;color:var(--text2);padding:5px 6px;border-bottom:0.5px solid var(--border2);}
+.sheet-table td{padding:6px 6px;border-bottom:0.5px solid var(--border);color:var(--text);vertical-align:top;}
+.sheet-table tr:last-child td{border-bottom:none;}
+.sheet-table .total-row td{font-weight:500;color:var(--text);border-top:0.5px solid var(--border2);border-bottom:none;}
+.sheet-project{font-size:10px;padding:1px 6px;border-radius:10px;}
+.export-btn{width:100%;padding:9px;border-radius:var(--radius);border:0.5px solid var(--border2);background:transparent;color:var(--text);font-family:inherit;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px;}
+.export-btn:hover{background:var(--bg2);}
+.ai-parse{background:var(--bg2);border-radius:var(--radius);padding:9px 11px;font-size:12px;color:var(--text2);border:0.5px solid var(--border);line-height:1.5;}
+.ai-parse strong{color:var(--text);font-weight:500;}
+.day-total{font-size:11px;color:var(--text2);padding:3px 0 6px;text-align:right;}
+.empty{text-align:center;padding:2rem 1rem;color:var(--text3);font-size:13px;}
+.spin{animation:spin 1s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+/* summary bar */
+.summary-bar{background:var(--bg2);border-radius:var(--radius);padding:8px 11px;border:0.5px solid var(--border);font-size:12px;color:var(--text2);display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;}
+.summary-bar .total{font-weight:600;color:var(--text);}
+.summary-bar .proj-chip{font-size:10px;padding:1px 7px;border-radius:10px;}
+.summary-pulse{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--teal);margin-right:4px;animation:pulse 1.5s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.3;}}
+/* day sections */
+.day-header{display:flex;align-items:center;gap:6px;cursor:pointer;padding:4px 0;margin-top:6px;}
+.day-header:hover{opacity:0.8;}
+.day-chevron{font-size:12px;color:var(--text3);transition:transform 0.15s;}
+.day-chevron.collapsed{transform:rotate(-90deg);}
+.day-entries{overflow:hidden;}
+.day-entries.collapsed{display:none;}
+/* edit modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.4);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px;}
+.modal{background:var(--bg);border-radius:var(--radius-lg);border:0.5px solid var(--border2);padding:16px;width:100%;max-width:340px;max-height:92vh;overflow-y:auto;box-shadow:0 12px 40px rgba(0,0,0,0.25);}
+.modal-title{font-size:15px;font-weight:500;margin-bottom:10px;}
+.fld-label{display:block;font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.05em;margin:9px 0 3px;}
+.fld{width:100%;font-size:13px;padding:7px 9px;border-radius:var(--radius);border:0.5px solid var(--border2);background:var(--bg2);color:var(--text);font-family:inherit;-webkit-user-select:text;user-select:text;}
+.fld:focus{outline:none;border-color:var(--teal);}
+.time-row{display:flex;gap:8px;}
+.time-row > div{flex:1;}
+.dur-hint{font-size:11px;color:var(--text3);margin-top:5px;min-height:14px;}
+.modal-btns{display:flex;gap:8px;margin-top:14px;align-items:center;}
+.btn-save{flex:1;padding:8px;border-radius:var(--radius);border:none;background:var(--teal);color:white;font-family:inherit;font-size:13px;cursor:pointer;}
+.btn-save:hover{opacity:0.9;}
+.btn-cancel{padding:8px 12px;border-radius:var(--radius);border:0.5px solid var(--border2);background:transparent;color:var(--text);font-family:inherit;font-size:13px;cursor:pointer;}
+.btn-cancel:hover{background:var(--bg2);}
+.btn-danger{padding:8px 10px;border-radius:var(--radius);border:0.5px solid var(--red);background:transparent;color:var(--red);font-family:inherit;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:4px;}
+.btn-danger:hover{background:var(--red-light);}
+/* settings */
+.settings-section{background:var(--bg2);border-radius:var(--radius-lg);padding:14px;border:0.5px solid var(--border);}
+.settings-title{font-size:13px;font-weight:500;margin-bottom:8px;}
+.settings-hint{font-size:11px;color:var(--text3);margin-top:4px;}
+/* vault */
+.vault-lock{text-align:center;padding:2rem 1rem;}
+.vault-lock i{font-size:32px;color:var(--text3);display:block;margin-bottom:10px;}
+.vault-lock p{font-size:13px;color:var(--text2);margin-bottom:12px;}
+.vault-pw-row{display:flex;gap:8px;max-width:280px;margin:0 auto;}
+.vault-pw-row input{flex:1;}
+.vault-pw-row button{white-space:nowrap;}
+.vault-item{display:flex;align-items:center;gap:8px;padding:10px;border-radius:var(--radius);border:0.5px solid var(--border);background:var(--bg);margin-bottom:4px;}
+.vault-item:hover{border-color:var(--border2);background:var(--bg2);}
+.vault-item-body{flex:1;min-width:0;}
+.vault-item-label{font-size:13px;font-weight:500;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.vault-item-user{font-size:11px;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.vault-item-url{font-size:10px;color:var(--text3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.vault-item-actions{display:flex;gap:4px;flex-shrink:0;}
+.vault-item-actions button{width:28px;height:28px;border-radius:6px;border:0.5px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;}
+.vault-item-actions button:hover{background:var(--bg3);color:var(--text);}
+.vault-search{width:100%;font-size:13px;padding:7px 10px;border-radius:var(--radius);border:0.5px solid var(--border2);background:var(--bg);color:var(--text);font-family:inherit;margin-bottom:8px;-webkit-user-select:text;user-select:text;}
+.vault-search::placeholder{color:var(--text3);}
+.vault-search:focus{outline:none;border-color:var(--teal);}
+.vault-toolbar{display:flex;gap:8px;margin-bottom:8px;align-items:center;}
+.vault-toolbar button{padding:6px 12px;border-radius:var(--radius);border:0.5px solid var(--border2);background:transparent;color:var(--text);font-family:inherit;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:4px;}
+.vault-toolbar button:hover{background:var(--bg2);}
+.vault-toolbar button.primary{background:var(--teal);border-color:var(--teal);color:white;}
+.vault-toolbar button.primary:hover{opacity:0.9;}
+.vault-count{font-size:11px;color:var(--text3);flex:1;text-align:right;}
+/* agent */
+.agent-chat{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;min-height:0;padding-bottom:8px;}
+.agent-msg{padding:9px 11px;border-radius:var(--radius);font-size:13px;line-height:1.5;max-width:92%;word-wrap:break-word;white-space:pre-wrap;}
+.agent-msg.user{background:var(--teal);color:white;align-self:flex-end;border-bottom-right-radius:3px;}
+.agent-msg.assistant{background:var(--bg2);color:var(--text);border:0.5px solid var(--border);align-self:flex-start;border-bottom-left-radius:3px;}
+.agent-msg.system{background:var(--amber-light);color:var(--amber);font-size:11px;align-self:center;text-align:center;}
+.agent-input-wrap{position:relative;flex-shrink:0;}
+.agent-input{width:100%;font-size:13px;padding:9px 38px 9px 10px;border-radius:var(--radius);border:0.5px solid var(--border2);background:var(--bg2);color:var(--text);font-family:inherit;-webkit-user-select:text;user-select:text;resize:none;}
+.agent-input::placeholder{color:var(--text3);}
+.agent-input:focus{outline:none;border-color:var(--teal);}
+.agent-presets{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;flex-shrink:0;}
+.agent-presets button{padding:4px 10px;border-radius:12px;border:0.5px solid var(--border2);background:transparent;color:var(--text2);font-family:inherit;font-size:11px;cursor:pointer;}
+.agent-presets button:hover{background:var(--bg2);color:var(--text);}
+.copied-toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--teal);color:white;padding:6px 16px;border-radius:var(--radius);font-size:12px;z-index:200;opacity:0;transition:opacity 0.2s;pointer-events:none;}
+.copied-toast.show{opacity:1;}
+</style>
+</head>
+<body>
+
+<div class="tabs">
+  <button class="tab active" data-action="tab" data-tab="log">Log</button>
+  <button class="tab" data-action="tab" data-tab="today">Today</button>
+  <button class="tab" data-action="tab" data-tab="sheet">Timesheet</button>
+  <button class="tab" data-action="tab" data-tab="vault"><i class="ti ti-lock" style="font-size:12px;vertical-align:-1px;"></i> Vault</button>
+  <button class="tab" data-action="tab" data-tab="agent">Agent</button>
+  <button class="tab" data-action="tab" data-tab="settings">⚙</button>
+</div>
+
+<!-- LOG VIEW -->
+<div class="view active" id="view-log">
+  <div id="summary-bar"></div>
+  <div class="timer-card">
+    <input class="project-input" id="timer-project" placeholder="Project / client (e.g. Venori, PenCS)" />
+    <div class="timer-display" id="timer-display">00:00:00</div>
+    <div class="timer-label" id="timer-label">Ready to track</div>
+    <div class="timer-btns">
+      <button class="primary" id="timer-main-btn" data-action="toggle-timer">
+        <i class="ti ti-player-play" id="timer-icon"></i> Start
+      </button>
+      <button class="danger" id="timer-cancel" data-action="cancel-timer" style="display:none;">
+        <i class="ti ti-x"></i> Cancel
+      </button>
+    </div>
+  </div>
+
+  <div>
+    <div style="font-size:11px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:6px;">Or describe what you did</div>
+    <div class="log-input-wrap">
+      <textarea class="log-input" id="log-input" placeholder="e.g. 2h on Venori FHIR integration this morning&#10;30 mins PenCS standup&#10;1.5h reviewing PAT caching design"></textarea>
+      <button class="log-send" id="log-send-btn" data-action="parse-log" title="Log (Cmd+Enter)">
+        <i class="ti ti-send" id="log-send-icon"></i>
+      </button>
+    </div>
+    <div class="log-hint">AI parses duration, project, and description. Press Cmd+Enter to log. Tap any entry to edit.</div>
+  </div>
+
+  <div id="parse-result" style="display:none;"></div>
+</div>
+
+<!-- TODAY VIEW -->
+<div class="view" id="view-today">
+  <div id="today-list"></div>
+</div>
+
+<!-- TIMESHEET VIEW -->
+<div class="view" id="view-sheet">
+  <div class="week-nav">
+    <button data-action="week-prev"><i class="ti ti-chevron-left"></i></button>
+    <span id="week-label"></span>
+    <button data-action="week-next"><i class="ti ti-chevron-right"></i></button>
+  </div>
+  <div id="sheet-content"></div>
+  <button class="export-btn" data-action="export"><i class="ti ti-download"></i> Export CSV</button>
+</div>
+
+<!-- VAULT VIEW -->
+<div class="view" id="view-vault">
+  <div id="vault-content"></div>
+</div>
+
+<!-- AGENT VIEW -->
+<div class="view" id="view-agent">
+  <div id="agent-status"></div>
+  <div class="agent-chat" id="agent-chat"></div>
+  <div class="agent-input-wrap">
+    <textarea class="agent-input" id="agent-input" placeholder="Ask about your emails, draft replies, summarise inbox..." rows="2"></textarea>
+    <button class="log-send" id="agent-send-btn" data-action="agent-send" title="Send (Cmd+Enter)">
+      <i class="ti ti-send" id="agent-send-icon"></i>
+    </button>
+  </div>
+  <div class="agent-presets">
+    <button data-action="agent-preset" data-prompt="Summarise my unread emails">Unread summary</button>
+    <button data-action="agent-preset" data-prompt="What needs my attention today?">Needs attention</button>
+    <button data-action="agent-preset" data-prompt="Draft a weekly update from my time logs">Weekly update</button>
+  </div>
+</div>
+
+<!-- SETTINGS VIEW -->
+<div class="view" id="view-settings">
+  <div class="settings-section">
+    <div class="settings-title"><i class="ti ti-key" style="font-size:14px;vertical-align:-1px;"></i> Anthropic API Key</div>
+    <input class="fld" id="settings-api-key" type="password" placeholder="sk-ant-api03-..." />
+    <div class="settings-hint">Required for AI time parsing. Get one at console.anthropic.com</div>
+    <div style="margin-top:8px;">
+      <button class="btn-save" data-action="save-key" style="width:auto;padding:7px 18px;">Save Key</button>
+    </div>
+  </div>
+
+  <div class="settings-section" style="margin-top:10px;">
+    <div class="settings-title">📧 Gmail Connection</div>
+    <div id="gmail-status" style="font-size:12px;color:var(--text2);margin-bottom:8px;">Checking...</div>
+    <label class="fld-label">Google Client ID</label>
+    <input class="fld" id="gmail-client-id" placeholder="xxxx.apps.googleusercontent.com" />
+    <label class="fld-label">Google Client Secret</label>
+    <input class="fld" id="gmail-client-secret" type="password" placeholder="GOCSPX-..." />
+    <div class="settings-hint">Create at console.cloud.google.com → APIs → Credentials → OAuth 2.0 (Desktop app). Enable Gmail API.</div>
+    <div style="margin-top:8px;display:flex;gap:8px;">
+      <button class="btn-save" data-action="gmail-connect" style="width:auto;padding:7px 18px;" id="gmail-connect-btn">Connect Gmail</button>
+      <button class="btn-cancel" data-action="gmail-disconnect" style="display:none;" id="gmail-disconnect-btn">Disconnect</button>
+      <button class="btn-cancel" data-action="save-gmail-creds" style="width:auto;padding:7px 14px;">Save Credentials</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="modal-overlay" id="edit-modal" style="display:none;">
+  <div class="modal">
+    <div class="modal-title">Edit entry</div>
+    <label class="fld-label">Description</label>
+    <input class="fld" id="edit-title" />
+    <label class="fld-label">Project / client</label>
+    <input class="fld" id="edit-project" />
+    <label class="fld-label">Date</label>
+    <input class="fld" id="edit-date" type="date" />
+    <label class="fld-label">Notes</label>
+    <textarea class="fld" id="edit-notes" rows="3" placeholder="Meeting notes, decisions, action items..."></textarea>
+    <div class="time-row">
+      <div>
+        <label class="fld-label">Start</label>
+        <input class="fld" id="edit-start" type="time" />
+      </div>
+      <div>
+        <label class="fld-label">End</label>
+        <input class="fld" id="edit-end" type="time" />
+      </div>
+    </div>
+    <label class="fld-label">Duration (minutes)</label>
+    <input class="fld" id="edit-duration" placeholder="e.g. 90" />
+    <div class="dur-hint" id="dur-hint">Set start &amp; end to auto-calculate, or type minutes directly.</div>
+    <div class="modal-btns">
+      <button class="btn-danger" data-action="modal-delete"><i class="ti ti-trash"></i> Delete</button>
+      <button class="btn-cancel" data-action="modal-cancel">Cancel</button>
+      <button class="btn-save" data-action="modal-save">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- VAULT MODAL (add/edit credential) -->
+<div class="modal-overlay" id="vault-modal" style="display:none;">
+  <div class="modal">
+    <div class="modal-title" id="vault-modal-title">Add credential</div>
+    <label class="fld-label">Label / Website</label>
+    <input class="fld" id="vault-label" placeholder="e.g. GitHub, Azure Portal, PenCS VPN" />
+    <label class="fld-label">URL (optional)</label>
+    <input class="fld" id="vault-url" placeholder="e.g. https://github.com" />
+    <label class="fld-label">Username / Email</label>
+    <input class="fld" id="vault-username" placeholder="senthu@example.com" />
+    <label class="fld-label">Password</label>
+    <div style="position:relative;">
+      <input class="fld" id="vault-password" type="text" placeholder="••••••••" style="padding-right:36px;" />
+      <button style="position:absolute;right:4px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text3);cursor:pointer;padding:4px;" data-action="toggle-vault-pw">
+        <i class="ti ti-eye-off" id="vault-pw-eye"></i>
+      </button>
+    </div>
+    <label class="fld-label">Notes (optional)</label>
+    <textarea class="fld" id="vault-notes" rows="2" placeholder="Recovery codes, 2FA info, etc."></textarea>
+    <div class="modal-btns">
+      <button class="btn-danger" data-action="vault-modal-delete" id="vault-delete-btn" style="display:none;"><i class="ti ti-trash"></i> Delete</button>
+      <button class="btn-cancel" data-action="vault-modal-cancel">Cancel</button>
+      <button class="btn-save" data-action="vault-modal-save">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- COPIED TOAST -->
+<div class="copied-toast" id="copied-toast">Copied!</div>
+
+<script src="main.js"></script>
+</body>
+</html>
